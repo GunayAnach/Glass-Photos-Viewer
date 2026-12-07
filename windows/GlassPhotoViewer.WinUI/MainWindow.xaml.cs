@@ -76,6 +76,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(string? initialPath)
     {
         InitializeComponent();
+        ApplyViewerTheme();
         PhotoViewport.AddHandler(
             UIElement.PointerWheelChangedEvent,
             new PointerEventHandler(PhotoViewport_PointerWheelChanged),
@@ -185,15 +186,17 @@ public sealed partial class MainWindow : Window
     private void ToggleViewerBackground_Click(object sender, RoutedEventArgs e)
     {
         _isLightBackground = !_isLightBackground;
-        var nextColor = _isLightBackground
-            ? Colors.White
-            : ColorHelper.FromArgb(255, 11, 18, 32);
-        PhotoViewport.Background = new SolidColorBrush(nextColor);
+        ApplyViewerTheme();
         ViewerBackgroundIconText.Text = _isLightBackground ? "☾" : "☼";
         var toolTip = _isLightBackground
-            ? "Switch to dark viewer background"
-            : "Switch to light viewer background";
+            ? "Switch to dark interface theme"
+            : "Switch to light interface theme";
         ToolTipService.SetToolTip(ViewerBackgroundButton, toolTip);
+    }
+
+    private void ApplyViewerTheme()
+    {
+        RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;
     }
 
     private async Task OpenFolderAsync()
@@ -380,6 +383,7 @@ public sealed partial class MainWindow : Window
             PrimaryButtonText = "Move to Recycle Bin",
             CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
+            RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark,
             XamlRoot = Content.XamlRoot
         };
 
@@ -1262,6 +1266,7 @@ public sealed partial class MainWindow : Window
             Title = title,
             Content = message,
             CloseButtonText = "OK",
+            RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark,
             XamlRoot = Content.XamlRoot
         };
         await dialog.ShowAsync();

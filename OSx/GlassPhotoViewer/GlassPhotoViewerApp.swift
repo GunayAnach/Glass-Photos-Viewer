@@ -777,9 +777,10 @@ private enum ViewerBackgroundPalette {
 
 struct ContentView: View {
     @EnvironmentObject var vm: ViewerModel
+    @State private var isLightBackground = false
     var body: some View {
         ZStack {
-            ViewerBackgroundPalette.dark.ignoresSafeArea()
+            (isLightBackground ? ViewerBackgroundPalette.light : ViewerBackgroundPalette.dark).ignoresSafeArea()
             
             if vm.files.isEmpty {
                 VStack(spacing: 20) {
@@ -801,7 +802,7 @@ struct ContentView: View {
                     Text("Glass Photo Viewer")
                         .font(.largeTitle)
                         .fontWeight(.light)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     
                     VStack(spacing: 12) {
                         Button("Open Folder…") { vm.pickFolder() }
@@ -816,13 +817,13 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                     ProgressView()
                         .scaleEffect(1.5)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                     Text("Loading photos...")
                         .font(.title3)
                         .foregroundStyle(.secondary)
                 }
             } else {
-                Viewer()
+                Viewer(isLightBackground: $isLightBackground)
             }
         }
         .onAppear {
@@ -850,6 +851,7 @@ struct ContentView: View {
             print("Loading state changed to: \(loading)")
         }
         .onDisappear { vm.stopKeyMonitor() }
+        .preferredColorScheme(isLightBackground ? .light : .dark)
     }
 }
 
@@ -939,12 +941,12 @@ private struct ScrollWheelZoomMonitor: NSViewRepresentable {
 
 struct Viewer: View {
     @EnvironmentObject var vm: ViewerModel
+    @Binding var isLightBackground: Bool
     @State private var isFullScreen = false
     @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
-    @State private var isLightBackground = false
     
     var body: some View {
         HStack(spacing: 0) {
@@ -1189,6 +1191,7 @@ struct Viewer: View {
                                 CropOverlay(
                                     imageSize: nsimg.size,
                                     containerSize: geo.size,
+                                    isLightBackground: isLightBackground,
                                     normalizedRect: $vm.cropRect
                                 )
                             }
@@ -1205,7 +1208,7 @@ struct Viewer: View {
                         Text("\(Int(scale * 100))%")
                             .font(.caption)
                             .fontWeight(.medium)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .background(.ultraThinMaterial)
@@ -1221,6 +1224,7 @@ struct Viewer: View {
                 InfoSidebar(
                     exifData: vm.currentExifData,
                     isLoading: vm.isLoadingExif,
+                    isLightBackground: isLightBackground,
                     onPrint: { vm.printCurrentImage() },
                     onClose: { vm.showInfoSidebar = false }
                 )
@@ -1316,6 +1320,7 @@ struct CropOverlay: View {
 
     let imageSize: NSSize
     let containerSize: CGSize
+    let isLightBackground: Bool
     @Binding var normalizedRect: CGRect
     @State private var gestureStart: CGRect?
 
@@ -1355,7 +1360,7 @@ struct CropOverlay: View {
             Rectangle()
                 .fill(Color.clear)
                 .contentShape(Rectangle())
-                .overlay(Rectangle().stroke(Color.white, lineWidth: 2))
+                .overlay(Rectangle().stroke(isLightBackground ? Color.black : Color.white, lineWidth: 2))
                 .frame(width: selection.width, height: selection.height)
                 .position(x: selection.midX, y: selection.midY)
                 .gesture(moveGesture)
@@ -1486,7 +1491,7 @@ struct TopHeader: View {
                         .font(.headline)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .contentShape(Rectangle())
                         .onTapGesture(perform: onRenameStart)
                         .help("Rename (Enter / F2)")
@@ -1496,7 +1501,7 @@ struct TopHeader: View {
                     Text("(\(currentIndex + 1)/\(totalCount))")
                         .font(.subheadline)
                         .fontWeight(.medium)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(.ultraThinMaterial)
@@ -1518,20 +1523,20 @@ struct TopHeader: View {
                 Button(action: onToggleBackground) {
                     Image(systemName: isLightBackground ? "moon.fill" : "sun.max.fill")
                         .font(.title3)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .frame(width: 36, height: 36)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
                 }
                 .buttonStyle(.plain)
-                .help(isLightBackground ? "Use dark viewer background" : "Use light viewer background")
-                .accessibilityLabel(isLightBackground ? "Use dark viewer background" : "Use light viewer background")
+                .help(isLightBackground ? "Use dark interface theme" : "Use light interface theme")
+                .accessibilityLabel(isLightBackground ? "Use dark interface theme" : "Use light interface theme")
                 .disabled(isCropping)
 
                 Button(action: isCropping ? onCropCommit : onCropStart) {
                     Image(systemName: isCropping ? "checkmark" : "crop")
                         .font(.title2)
-                        .foregroundStyle(isCropping ? .green : .white)
+                        .foregroundStyle(isCropping ? .green : .primary)
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1543,6 +1548,7 @@ struct TopHeader: View {
                 Button(action: onRotateCounterClockwise) {
                     Image(systemName: "rotate.left")
                         .font(.title2)
+                        .foregroundStyle(.primary)
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Counter-Clockwise (↑)")
@@ -1551,6 +1557,7 @@ struct TopHeader: View {
                 Button(action: onRotateClockwise) {
                     Image(systemName: "rotate.right")
                         .font(.title2)
+                        .foregroundStyle(.primary)
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Clockwise (↓)")
@@ -1560,7 +1567,7 @@ struct TopHeader: View {
                 Button(action: onInfoToggle) {
                     Image(systemName: "info.circle")
                         .font(.title2)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1573,7 +1580,7 @@ struct TopHeader: View {
                 Button(action: onShare) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.title2)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1598,7 +1605,7 @@ struct TopHeader: View {
                 Button(action: onFullScreen) {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.title2)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1610,7 +1617,7 @@ struct TopHeader: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(ViewerBackgroundPalette.dark.opacity(0.94))
+        .background(isLightBackground ? ViewerBackgroundPalette.light : ViewerBackgroundPalette.dark.opacity(0.94))
         .overlay(
             Rectangle()
                 .frame(height: 1)
@@ -1631,11 +1638,11 @@ struct HUD: View {
         HStack(spacing: 12) {
             Text("\(index)/\(total)")
                 .fontWeight(.medium)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
             Text(url.lastPathComponent)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
             Spacer()
             Text("← / → navigate • Space fit • F full screen • Esc exit")
                 .foregroundStyle(.secondary)
@@ -1737,6 +1744,7 @@ extension Notification.Name {
 struct InfoSidebar: View {
     let exifData: [(String, Any)]
     let isLoading: Bool
+    let isLightBackground: Bool
     let onPrint: () -> Void
     let onClose: () -> Void
     
@@ -1747,14 +1755,14 @@ struct InfoSidebar: View {
                 Text("Image Info")
                     .font(.headline)
                     .fontWeight(.semibold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                 
                 Spacer()
                 
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.title3)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(.primary)
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1763,7 +1771,7 @@ struct InfoSidebar: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(ViewerBackgroundPalette.dark.opacity(0.94))
+            .background(isLightBackground ? ViewerBackgroundPalette.light : ViewerBackgroundPalette.dark.opacity(0.94))
             .overlay(
                 Rectangle()
                     .frame(height: 1)
@@ -1787,11 +1795,11 @@ struct InfoSidebar: View {
                         VStack(spacing: 12) {
                             ProgressView()
                                 .scaleEffect(1.2)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                             
                             Text("Loading metadata...")
                                 .font(.headline)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(.primary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
@@ -1821,7 +1829,7 @@ struct InfoSidebar: View {
                 .padding(16)
             }
         }
-        .background(ViewerBackgroundPalette.dark)
+        .background(isLightBackground ? ViewerBackgroundPalette.light : ViewerBackgroundPalette.dark)
         .overlay(
             Rectangle()
                 .frame(width: 1)
@@ -1845,7 +1853,7 @@ struct InfoRow: View {
             
             Text(value)
                 .font(.body)
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .lineLimit(nil)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

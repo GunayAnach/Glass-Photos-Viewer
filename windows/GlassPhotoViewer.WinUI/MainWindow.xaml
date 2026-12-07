@@ -7,17 +7,38 @@
     mc:Ignorable="d"
     Title="Glass Photo Viewer">
 
-    <Grid x:Name="RootGrid" Background="#0B1220">
+    <Grid x:Name="RootGrid"
+          Background="{ThemeResource ViewerCanvasBrush}"
+          RequestedTheme="Dark"
+          HighContrastAdjustment="None">
         <Grid.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                    <ResourceDictionary x:Key="Light">
+                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="#FFFFFFFF" />
+                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="#FFF9FAFC" />
+                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="#FFDADCE1" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="Dark">
+                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="#FF0B1220" />
+                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="#EE0B1220" />
+                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="#FF303A4B" />
+                    </ResourceDictionary>
+                    <ResourceDictionary x:Key="HighContrast">
+                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
         <Style x:Key="HeaderIconButton" TargetType="Button">
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="38" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0" />
             <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="#262626" />
+            <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
@@ -29,21 +50,22 @@
             <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style x:Key="InfoLabel" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#8E8E93" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             <Setter Property="CharacterSpacing" Value="45" />
         </Style>
         <Style x:Key="InfoValue" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
+            </ResourceDictionary>
         </Grid.Resources>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Left" Invoked="Previous_Invoked" />
@@ -77,8 +99,8 @@
             <Border x:Name="TopHeader"
                     Grid.Row="0"
                     Padding="16,12"
-                    Background="#ED0B1220"
-                    BorderBrush="#303030"
+                    Background="{ThemeResource ViewerHeaderBrush}"
+                    BorderBrush="{ThemeResource ViewerBorderBrush}"
                     BorderThickness="0,0,0,1"
                     Visibility="Collapsed">
                 <Grid ColumnSpacing="16">
@@ -92,7 +114,7 @@
                                    MaxWidth="440"
                                    FontSize="16"
                                    FontWeight="SemiBold"
-                                   Foreground="White"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    VerticalAlignment="Center"
                                    Tapped="FileName_Tapped" />
@@ -106,17 +128,17 @@
                             <TextBlock x:Name="ExtensionText"
                                        FontSize="16"
                                        FontWeight="SemiBold"
-                                       Foreground="#A1A1A6"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                         <Border x:Name="CounterPill"
                                 Padding="8,4"
-                                Background="#303033"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                 CornerRadius="6">
                             <TextBlock x:Name="PositionText"
                                        FontSize="13"
                                        FontWeight="SemiBold"
-                                       Foreground="White" />
+                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                         </Border>
                     </StackPanel>
 
@@ -132,7 +154,7 @@
                         <Button x:Name="ViewerBackgroundButton"
                                 Style="{StaticResource HeaderIconButton}"
                                 Click="ToggleViewerBackground_Click"
-                                ToolTipService.ToolTip="Switch to light viewer background">
+                                ToolTipService.ToolTip="Switch to light interface theme">
                             <TextBlock x:Name="ViewerBackgroundIconText"
                                        Text="☼"
                                        FontFamily="Segoe UI Symbol"
@@ -187,7 +209,7 @@
                 </Grid>
             </Border>
 
-            <Grid x:Name="PhotoViewport" Grid.Row="1" Background="#0B1220" SizeChanged="PhotoViewport_SizeChanged"
+            <Grid x:Name="PhotoViewport" Grid.Row="1" Background="{ThemeResource ViewerCanvasBrush}" SizeChanged="PhotoViewport_SizeChanged"
                   PointerPressed="PhotoViewport_PointerPressed"
                   PointerMoved="PhotoViewport_PointerMoved"
                   PointerReleased="PhotoViewport_PointerReleased"
@@ -209,20 +231,20 @@
                     <Border x:Name="CropDimRight" Background="#99000000" IsHitTestVisible="False" />
                     <Border x:Name="CropSelection"
                             Background="#01000000"
-                            BorderBrush="White"
+                            BorderBrush="{ThemeResource TextFillColorPrimaryBrush}"
                             BorderThickness="2"
                             PointerPressed="CropSelection_PointerPressed">
                         <Grid>
-                            <Ellipse Tag="TopLeft" Width="16" Height="16" Fill="White" Stroke="#99000000"
+                            <Ellipse Tag="TopLeft" Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}" Stroke="{ThemeResource SurfaceStrokeColorDefaultBrush}"
                                      HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-8"
                                      PointerPressed="CropHandle_PointerPressed" />
-                            <Ellipse Tag="TopRight" Width="16" Height="16" Fill="White" Stroke="#99000000"
+                            <Ellipse Tag="TopRight" Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}" Stroke="{ThemeResource SurfaceStrokeColorDefaultBrush}"
                                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="-8"
                                      PointerPressed="CropHandle_PointerPressed" />
-                            <Ellipse Tag="BottomLeft" Width="16" Height="16" Fill="White" Stroke="#99000000"
+                            <Ellipse Tag="BottomLeft" Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}" Stroke="{ThemeResource SurfaceStrokeColorDefaultBrush}"
                                      HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-8"
                                      PointerPressed="CropHandle_PointerPressed" />
-                            <Ellipse Tag="BottomRight" Width="16" Height="16" Fill="White" Stroke="#99000000"
+                            <Ellipse Tag="BottomRight" Width="16" Height="16" Fill="{ThemeResource TextFillColorPrimaryBrush}" Stroke="{ThemeResource SurfaceStrokeColorDefaultBrush}"
                                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-8"
                                      PointerPressed="CropHandle_PointerPressed" />
                         </Grid>
@@ -240,7 +262,7 @@
                     <TextBlock Text="Glass Photo Viewer"
                                FontSize="32"
                                FontWeight="Light"
-                               Foreground="White"
+                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                HorizontalAlignment="Center" />
                     <Button Content="Open Folder…"
                             FontSize="15"
@@ -254,8 +276,8 @@
         <Border x:Name="InfoSidebar"
                 Grid.Column="1"
                 Width="300"
-                Background="#0B1220"
-                BorderBrush="#303030"
+                Background="{ThemeResource ViewerCanvasBrush}"
+                BorderBrush="{ThemeResource ViewerBorderBrush}"
                 BorderThickness="1,0,0,0"
                 Visibility="Collapsed">
             <Grid>
@@ -265,16 +287,17 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0"
+                <Border x:Name="InfoHeader"
+                        Grid.Row="0"
                         Padding="16,12"
-                        Background="#ED0B1220"
-                        BorderBrush="#303030"
+                        Background="{ThemeResource ViewerHeaderBrush}"
+                        BorderBrush="{ThemeResource ViewerBorderBrush}"
                         BorderThickness="0,0,0,1">
                     <Grid>
                         <TextBlock Text="Image Info"
                                    FontSize="16"
                                    FontWeight="SemiBold"
-                                   Foreground="White"
+                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                    VerticalAlignment="Center" />
                         <Button HorizontalAlignment="Right"
                                 Style="{StaticResource HeaderIconButton}"
