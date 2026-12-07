@@ -19,7 +19,6 @@ struct GlassPhotoViewerApp: App {
             ContentView()
                 .onOpenURL { url in vm.handleOpen(urls: [url]) }
                 .environmentObject(vm)
-                .preferredColorScheme(.dark)
                 .onAppear {
                     print("App window appeared")
                     // Handle files opened with the app on launch
@@ -772,7 +771,35 @@ final class ViewerModel: ObservableObject {
 
 private enum ViewerBackgroundPalette {
     static let dark = Color(red: 0.043, green: 0.071, blue: 0.125)
-    static let light = Color.white
+    // Soft warm gray avoids the glare of pure white while keeping dark text clear.
+    static let light = Color(red: 238.0 / 255.0, green: 236.0 / 255.0, blue: 230.0 / 255.0)
+}
+
+private enum ViewerForegroundPalette {
+    static let lightSecondary = Color(red: 82.0 / 255.0, green: 82.0 / 255.0, blue: 82.0 / 255.0)
+    static let lightDestructive = Color(red: 180.0 / 255.0, green: 35.0 / 255.0, blue: 24.0 / 255.0)
+    static let lightSuccess = Color(red: 27.0 / 255.0, green: 94.0 / 255.0, blue: 32.0 / 255.0)
+    static let lightAccent = Color(red: 0.0, green: 83.0 / 255.0, blue: 164.0 / 255.0)
+
+    static func primary(_ isLightBackground: Bool) -> Color {
+        isLightBackground ? .black : .white
+    }
+
+    static func secondary(_ isLightBackground: Bool) -> Color {
+        isLightBackground ? lightSecondary : Color.white.opacity(0.78)
+    }
+
+    static func destructive(_ isLightBackground: Bool) -> Color {
+        isLightBackground ? lightDestructive : .red
+    }
+
+    static func success(_ isLightBackground: Bool) -> Color {
+        isLightBackground ? lightSuccess : .green
+    }
+
+    static func accent(_ isLightBackground: Bool) -> Color {
+        isLightBackground ? lightAccent : .blue
+    }
 }
 
 struct ContentView: View {
@@ -795,14 +822,14 @@ struct ContentView: View {
                             // Fallback to system icon if AppIcon not found
                             Image(systemName: "photo.on.rectangle.angled")
                                 .font(.system(size: 60))
-                                .foregroundStyle(.blue)
+                                .foregroundStyle(ViewerForegroundPalette.accent(isLightBackground))
                         }
                     }
                     
                     Text("Glass Photo Viewer")
                         .font(.largeTitle)
                         .fontWeight(.light)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                     
                     VStack(spacing: 12) {
                         Button("Open Folder…") { vm.pickFolder() }
@@ -817,10 +844,10 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                     ProgressView()
                         .scaleEffect(1.5)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                     Text("Loading photos...")
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                 }
             } else {
                 Viewer(isLightBackground: $isLightBackground)
@@ -1208,7 +1235,7 @@ struct Viewer: View {
                         Text("\(Int(scale * 100))%")
                             .font(.caption)
                             .fontWeight(.medium)
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .background(.ultraThinMaterial)
@@ -1483,7 +1510,7 @@ struct TopHeader: View {
                         if !fileExtension.isEmpty {
                             Text(".\(fileExtension)")
                                 .font(.headline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                         }
                     }
                 } else {
@@ -1491,7 +1518,7 @@ struct TopHeader: View {
                         .font(.headline)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .contentShape(Rectangle())
                         .onTapGesture(perform: onRenameStart)
                         .help("Rename (Enter / F2)")
@@ -1501,7 +1528,7 @@ struct TopHeader: View {
                     Text("(\(currentIndex + 1)/\(totalCount))")
                         .font(.subheadline)
                         .fontWeight(.medium)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(.ultraThinMaterial)
@@ -1523,7 +1550,7 @@ struct TopHeader: View {
                 Button(action: onToggleBackground) {
                     Image(systemName: isLightBackground ? "moon.fill" : "sun.max.fill")
                         .font(.title3)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .frame(width: 36, height: 36)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1536,7 +1563,9 @@ struct TopHeader: View {
                 Button(action: isCropping ? onCropCommit : onCropStart) {
                     Image(systemName: isCropping ? "checkmark" : "crop")
                         .font(.title2)
-                        .foregroundStyle(isCropping ? .green : .primary)
+                        .foregroundStyle(isCropping
+                            ? ViewerForegroundPalette.success(isLightBackground)
+                            : ViewerForegroundPalette.primary(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1548,7 +1577,7 @@ struct TopHeader: View {
                 Button(action: onRotateCounterClockwise) {
                     Image(systemName: "rotate.left")
                         .font(.title2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Counter-Clockwise (↑)")
@@ -1557,7 +1586,7 @@ struct TopHeader: View {
                 Button(action: onRotateClockwise) {
                     Image(systemName: "rotate.right")
                         .font(.title2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Clockwise (↓)")
@@ -1567,7 +1596,7 @@ struct TopHeader: View {
                 Button(action: onInfoToggle) {
                     Image(systemName: "info.circle")
                         .font(.title2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1580,7 +1609,7 @@ struct TopHeader: View {
                 Button(action: onShare) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.title2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1592,7 +1621,7 @@ struct TopHeader: View {
                 Button(action: onDelete) {
                     Image(systemName: "trash")
                         .font(.title2)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(ViewerForegroundPalette.destructive(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1605,7 +1634,7 @@ struct TopHeader: View {
                 Button(action: onFullScreen) {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.title2)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1634,18 +1663,19 @@ struct TopHeader: View {
 
 struct HUD: View {
     let url: URL; let index: Int; let total: Int
+    let isLightBackground: Bool
     var body: some View {
         HStack(spacing: 12) {
             Text("\(index)/\(total)")
                 .fontWeight(.medium)
-                .foregroundStyle(.primary)
+                .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
             Text(url.lastPathComponent)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .foregroundStyle(.primary)
+                .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
             Spacer()
             Text("← / → navigate • Space fit • F full screen • Esc exit")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
         }
         .font(.caption)
         .padding(.horizontal, 16)
@@ -1755,14 +1785,14 @@ struct InfoSidebar: View {
                 Text("Image Info")
                     .font(.headline)
                     .fontWeight(.semibold)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 
                 Spacer()
                 
                 Button(action: onClose) {
                     Image(systemName: "xmark")
                         .font(.title3)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         .padding(8)
                         .background(.ultraThinMaterial)
                         .cornerRadius(8)
@@ -1795,11 +1825,11 @@ struct InfoSidebar: View {
                         VStack(spacing: 12) {
                             ProgressView()
                                 .scaleEffect(1.2)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                             
                             Text("Loading metadata...")
                                 .font(.headline)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
@@ -1807,22 +1837,22 @@ struct InfoSidebar: View {
                         VStack(spacing: 12) {
                             Image(systemName: "photo")
                                 .font(.system(size: 40))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                             
                             Text("No metadata available")
                                 .font(.headline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                             
                             Text("This image doesn't contain EXIF data or metadata information.")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 40)
                     } else {
                         ForEach(Array(exifData.enumerated()), id: \.offset) { index, item in
-                            InfoRow(title: item.0, value: "\(item.1)")
+                            InfoRow(title: item.0, value: "\(item.1)", isLightBackground: isLightBackground)
                         }
                     }
                 }
@@ -1842,18 +1872,19 @@ struct InfoSidebar: View {
 struct InfoRow: View {
     let title: String
     let value: String
+    let isLightBackground: Bool
     
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption)
                 .fontWeight(.medium)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(ViewerForegroundPalette.secondary(isLightBackground))
                 .textCase(.uppercase)
             
             Text(value)
                 .font(.body)
-                .foregroundStyle(.primary)
+                .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 .lineLimit(nil)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

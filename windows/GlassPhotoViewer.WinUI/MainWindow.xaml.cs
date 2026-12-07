@@ -197,13 +197,13 @@ public sealed partial class MainWindow : Window
     {
         RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;
         var surfaceColor = _isLightBackground
-            ? Colors.White
+            ? ColorHelper.FromArgb(255, 238, 236, 230)
             : ColorHelper.FromArgb(255, 11, 18, 32);
         var headerColor = _isLightBackground
-            ? ColorHelper.FromArgb(255, 250, 250, 252)
+            ? ColorHelper.FromArgb(255, 245, 243, 238)
             : ColorHelper.FromArgb(238, 11, 18, 32);
         var borderColor = _isLightBackground
-            ? ColorHelper.FromArgb(255, 218, 220, 225)
+            ? ColorHelper.FromArgb(255, 215, 212, 204)
             : ColorHelper.FromArgb(255, 48, 48, 48);
 
         RootGrid.Background = new SolidColorBrush(surfaceColor);
@@ -214,6 +214,9 @@ public sealed partial class MainWindow : Window
         TopHeader.BorderBrush = new SolidColorBrush(borderColor);
         InfoHeader.BorderBrush = new SolidColorBrush(borderColor);
         InfoSidebar.BorderBrush = new SolidColorBrush(borderColor);
+        DeleteIconText.Foreground = new SolidColorBrush(_isLightBackground
+            ? ColorHelper.FromArgb(255, 180, 35, 24)
+            : ColorHelper.FromArgb(255, 255, 69, 58));
     }
 
     private async Task OpenFolderAsync()
@@ -465,7 +468,9 @@ public sealed partial class MainWindow : Window
         _isCropping = true;
         CropOverlay.Visibility = Visibility.Visible;
         CropIconText.Text = "✓";
-        CropIconText.Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.LimeGreen);
+        CropIconText.Foreground = new SolidColorBrush(_isLightBackground
+            ? ColorHelper.FromArgb(255, 27, 94, 32)
+            : Colors.LimeGreen);
         ToolTipService.SetToolTip(CropButton, "Apply crop (Enter)");
         SetEditingControlsEnabled(false);
         CropButton.IsEnabled = true;

@@ -175,7 +175,7 @@
                                 Style="{StaticResource HeaderIconButton}"
                                 Click="Delete_Click"
                                 ToolTipService.ToolTip="Delete Photo (Del)">
-                            <TextBlock Text="" FontFamily="Segoe Fluent Icons" FontSize="20" Foreground="#FF453A" />
+                            <TextBlock x:Name="DeleteIconText" Text="" FontFamily="Segoe Fluent Icons" FontSize="20" Foreground="#FF453A" />
                         </Button>
                         <Button x:Name="FullScreenButton"
                                 Style="{StaticResource HeaderIconButton}"

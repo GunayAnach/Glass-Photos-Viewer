@@ -223,7 +223,7 @@ public sealed class WindowsInterfaceParityTests
 
         Assert.Contains("RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;", windowsCode);
         Assert.Contains("var surfaceColor = _isLightBackground", windowsCode);
-        Assert.Contains("var surfaceColor = _isLightBackground\n            ? Colors.White\n            : ColorHelper.FromArgb(255, 11, 18, 32);", windowsCode);
+        Assert.Contains("var surfaceColor = _isLightBackground\n            ? ColorHelper.FromArgb(255, 238, 236, 230)\n            : ColorHelper.FromArgb(255, 11, 18, 32);", windowsCode);
         Assert.Contains("InfoSidebar.Background = new SolidColorBrush(surfaceColor);", windowsCode);
         Assert.Contains("var headerColor = _isLightBackground", windowsCode);
         Assert.Contains("var borderColor = _isLightBackground", windowsCode);
@@ -231,9 +231,43 @@ public sealed class WindowsInterfaceParityTests
         Assert.Contains("TextFillColorSecondaryBrush", windowsXaml);
         Assert.DoesNotContain("Foreground=\"White\"", windowsXaml);
         Assert.Contains(".preferredColorScheme(isLightBackground ? .light : .dark)", macSource);
-        Assert.Contains("foregroundStyle(.primary)", macSource);
+        Assert.DoesNotContain(".preferredColorScheme(.dark)", macSource);
+        Assert.Contains("static let light = Color(red: 238.0 / 255.0, green: 236.0 / 255.0, blue: 230.0 / 255.0)", macSource);
+        Assert.Contains("static let lightSecondary = Color(red: 82.0 / 255.0, green: 82.0 / 255.0, blue: 82.0 / 255.0)", macSource);
+        Assert.Contains("static let lightDestructive = Color(red: 180.0 / 255.0, green: 35.0 / 255.0, blue: 24.0 / 255.0)", macSource);
+        Assert.Contains("static let lightSuccess = Color(red: 27.0 / 255.0, green: 94.0 / 255.0, blue: 32.0 / 255.0)", macSource);
+        Assert.Contains("static let lightAccent = Color(red: 0.0, green: 83.0 / 255.0, blue: 164.0 / 255.0)", macSource);
+        Assert.Contains("isLightBackground ? .black : .white", macSource);
+        Assert.Contains("ViewerForegroundPalette.primary(isLightBackground)", macSource);
+        Assert.Contains("ViewerForegroundPalette.secondary(isLightBackground)", macSource);
+        Assert.Contains("ViewerForegroundPalette.destructive(isLightBackground)", macSource);
+        Assert.Contains("ViewerForegroundPalette.success(isLightBackground)", macSource);
+        Assert.Contains("ViewerForegroundPalette.accent(isLightBackground)", macSource);
+        Assert.DoesNotContain(".foregroundStyle(.primary)", macSource);
+        Assert.DoesNotContain(".foregroundStyle(.secondary)", macSource);
+        Assert.Contains("DeleteIconText.Foreground = new SolidColorBrush", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 180, 35, 24)", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 27, 94, 32)", windowsCode);
+        Assert.Contains("x:Name=\"DeleteIconText\"", windowsXaml);
+        Assert.Contains("Foreground=\"#FF453A\"", windowsXaml);
         Assert.Contains("isLightBackground: isLightBackground", macSource);
         Assert.Contains(".fill(isLightBackground ? Color.black : Color.white)", macSource);
+    }
+
+    [Fact]
+    public void LightModeForegroundAndAccentColorsMeetContrastTargets()
+    {
+        var lightSurface = (Red: 238, Green: 236, Blue: 230);
+
+        Assert.True(ContrastRatio((0, 0, 0), lightSurface) >= 4.5, "Primary text must meet WCAG AA normal-text contrast.");
+        Assert.True(ContrastRatio((82, 82, 82), lightSurface) >= 4.5, "Secondary text must meet WCAG AA normal-text contrast.");
+        Assert.True(ContrastRatio((180, 35, 24), lightSurface) >= 3.0, "Destructive icons must meet non-text contrast.");
+        Assert.True(ContrastRatio((27, 94, 32), lightSurface) >= 3.0, "Success icons must meet non-text contrast.");
+        Assert.True(ContrastRatio((0, 83, 164), lightSurface) >= 3.0, "Accent icons must meet non-text contrast.");
+        var winUiPrimary = CompositeOver((0, 0, 0), lightSurface, alpha: 228); // #E4000000
+        Assert.True(ContrastRatio(winUiPrimary, lightSurface) >= 4.5, "WinUI primary text must meet WCAG AA normal-text contrast.");
+        var winUiSecondary = CompositeOver((0, 0, 0), lightSurface, alpha: 158); // #9E000000
+        Assert.True(ContrastRatio(winUiSecondary, lightSurface) >= 4.5, "WinUI secondary text must meet WCAG AA normal-text contrast.");
     }
 
     [Fact]
@@ -376,5 +410,42 @@ public sealed class WindowsInterfaceParityTests
         {
             Assert.Contains(property, windowCode);
         }
+    }
+
+    private static (int Red, int Green, int Blue) CompositeOver(
+        (int Red, int Green, int Blue) foreground,
+        (int Red, int Green, int Blue) background,
+        int alpha)
+    {
+        var opacity = alpha / 255.0;
+        return (
+            (int)Math.Round(opacity * foreground.Red + (1 - opacity) * background.Red),
+            (int)Math.Round(opacity * foreground.Green + (1 - opacity) * background.Green),
+            (int)Math.Round(opacity * foreground.Blue + (1 - opacity) * background.Blue));
+    }
+
+    private static double ContrastRatio(
+        (int Red, int Green, int Blue) foreground,
+        (int Red, int Green, int Blue) background)
+    {
+        static double RelativeLuminance((int Red, int Green, int Blue) color)
+        {
+            static double Linearize(int channel)
+            {
+                var value = channel / 255.0;
+                return value <= 0.04045
+                    ? value / 12.92
+                    : Math.Pow((value + 0.055) / 1.055, 2.4);
+            }
+
+            return 0.2126 * Linearize(color.Red)
+                + 0.7152 * Linearize(color.Green)
+                + 0.0722 * Linearize(color.Blue);
+        }
+
+        var foregroundLuminance = RelativeLuminance(foreground);
+        var backgroundLuminance = RelativeLuminance(background);
+        return (Math.Max(foregroundLuminance, backgroundLuminance) + 0.05)
+            / (Math.Min(foregroundLuminance, backgroundLuminance) + 0.05);
     }
 }
