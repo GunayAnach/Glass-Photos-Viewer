@@ -76,7 +76,6 @@ public sealed partial class MainWindow : Window
     public MainWindow(string? initialPath)
     {
         InitializeComponent();
-        ApplyViewerTheme();
         PhotoViewport.AddHandler(
             UIElement.PointerWheelChangedEvent,
             new PointerEventHandler(PhotoViewport_PointerWheelChanged),
