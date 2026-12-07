@@ -54,6 +54,7 @@ public sealed partial class MainWindow : Window
     private PhotoCollection? _photos;
     private long _loadGeneration;
     private bool _isRenaming;
+    private bool _isLightBackground;
     private bool _isFullScreen;
     private bool _isFitToWindow = true;
     private double _zoomScale = PhotoZoomBehavior.MinimumScale;
@@ -180,6 +181,20 @@ public sealed partial class MainWindow : Window
     }
 
     private async void OpenFolder_Click(object sender, RoutedEventArgs e) => await OpenFolderAsync();
+
+    private void ToggleViewerBackground_Click(object sender, RoutedEventArgs e)
+    {
+        _isLightBackground = !_isLightBackground;
+        var nextColor = _isLightBackground
+            ? Colors.White
+            : ColorHelper.FromArgb(255, 11, 18, 32);
+        PhotoViewport.Background = new SolidColorBrush(nextColor);
+        ViewerBackgroundIconText.Text = _isLightBackground ? "☾" : "☼";
+        var toolTip = _isLightBackground
+            ? "Switch to dark viewer background"
+            : "Switch to light viewer background";
+        ToolTipService.SetToolTip(ViewerBackgroundButton, toolTip);
+    }
 
     private async Task OpenFolderAsync()
     {

@@ -178,6 +178,31 @@ public sealed class WindowsInterfaceParityTests
     }
 
     [Fact]
+    public void ViewerBackgroundCanToggleBetweenLightAndDarkOnBothPlatforms()
+    {
+        var windowsXaml = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml")));
+        var windowsCode = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")));
+        var macSource = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
+
+        Assert.Contains("Background=\"#0B1220\"", windowsXaml);
+        Assert.Contains("x:Name=\"ViewerBackgroundButton\"", windowsXaml);
+        Assert.Contains("Click=\"ToggleViewerBackground_Click\"", windowsXaml);
+        Assert.Contains("private bool _isLightBackground", windowsCode);
+        Assert.Contains("PhotoViewport.Background =", windowsCode);
+        Assert.Contains("ViewerBackgroundPalette.dark", macSource);
+        Assert.Contains("ViewerBackgroundPalette.light", macSource);
+        Assert.Contains("onToggleBackground", macSource);
+        Assert.Contains("sun.max.fill", macSource);
+        Assert.Contains("moon.fill", macSource);
+    }
+
+    [Fact]
     public void ToolbarPlacesFullscreenAtTheRightEdgeOnBothPlatforms()
     {
         var windowsXaml = File.ReadAllText(Path.GetFullPath(Path.Combine(

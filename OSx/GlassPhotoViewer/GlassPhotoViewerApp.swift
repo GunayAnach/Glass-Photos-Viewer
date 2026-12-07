@@ -770,11 +770,16 @@ final class ViewerModel: ObservableObject {
     }
 }
 
+private enum ViewerBackgroundPalette {
+    static let dark = Color(red: 0.043, green: 0.071, blue: 0.125)
+    static let light = Color.white
+}
+
 struct ContentView: View {
     @EnvironmentObject var vm: ViewerModel
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            ViewerBackgroundPalette.dark.ignoresSafeArea()
             
             if vm.files.isEmpty {
                 VStack(spacing: 20) {
@@ -939,6 +944,7 @@ struct Viewer: View {
     @State private var lastScale: CGFloat = 1.0
     @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
+    @State private var isLightBackground = false
     
     var body: some View {
         HStack(spacing: 0) {
@@ -952,6 +958,7 @@ struct Viewer: View {
                         totalCount: vm.files.count,
                         isRenaming: vm.isRenaming,
                         isCropping: vm.isCropping,
+                        isLightBackground: isLightBackground,
                         renameText: $vm.renameDraft,
                         onRenameStart: { vm.beginRenaming() },
                         onRenameCommit: { vm.commitRename() },
@@ -966,7 +973,8 @@ struct Viewer: View {
                             vm.toggleFullScreen()
                         },
                         onInfoToggle: { vm.toggleInfoSidebar() },
-                        onShare: { vm.shareCurrentImage() }
+                        onShare: { vm.shareCurrentImage() },
+                        onToggleBackground: { isLightBackground.toggle() }
                     )
                 }
                 
@@ -1220,6 +1228,7 @@ struct Viewer: View {
                 .transition(.move(edge: .trailing))
             }
         }
+        .background(isLightBackground ? ViewerBackgroundPalette.light : ViewerBackgroundPalette.dark)
         .background(WindowFullScreenObserver(isFullScreen: $isFullScreen))
         .onChange(of: vm.files[safe: vm.index]) {
             resetZoom()
@@ -1433,6 +1442,7 @@ struct TopHeader: View {
     let totalCount: Int
     let isRenaming: Bool
     let isCropping: Bool
+    let isLightBackground: Bool
     @Binding var renameText: String
     let onRenameStart: () -> Void
     let onRenameCommit: () -> Void
@@ -1445,6 +1455,7 @@ struct TopHeader: View {
     let onFullScreen: () -> Void
     let onInfoToggle: () -> Void
     let onShare: () -> Void
+    let onToggleBackground: () -> Void
     @FocusState private var renameFieldFocused: Bool
 
     private var isSVG: Bool {
@@ -1502,6 +1513,19 @@ struct TopHeader: View {
                 }
                 .buttonStyle(.bordered)
                 .help(isRenaming ? "Finish Rename (Enter)" : "Rename (Enter / F2)")
+                .disabled(isCropping)
+
+                Button(action: onToggleBackground) {
+                    Image(systemName: isLightBackground ? "moon.fill" : "sun.max.fill")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .frame(width: 36, height: 36)
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(8)
+                }
+                .buttonStyle(.plain)
+                .help(isLightBackground ? "Use dark viewer background" : "Use light viewer background")
+                .accessibilityLabel(isLightBackground ? "Use dark viewer background" : "Use light viewer background")
                 .disabled(isCropping)
 
                 Button(action: isCropping ? onCropCommit : onCropStart) {
@@ -1586,7 +1610,7 @@ struct TopHeader: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.black.opacity(0.8))
+        .background(ViewerBackgroundPalette.dark.opacity(0.94))
         .overlay(
             Rectangle()
                 .frame(height: 1)
@@ -1739,7 +1763,7 @@ struct InfoSidebar: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Color.black.opacity(0.8))
+            .background(ViewerBackgroundPalette.dark.opacity(0.94))
             .overlay(
                 Rectangle()
                     .frame(height: 1)
@@ -1797,7 +1821,7 @@ struct InfoSidebar: View {
                 .padding(16)
             }
         }
-        .background(Color.black)
+        .background(ViewerBackgroundPalette.dark)
         .overlay(
             Rectangle()
                 .frame(width: 1)
