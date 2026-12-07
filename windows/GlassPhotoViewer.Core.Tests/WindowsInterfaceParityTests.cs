@@ -185,7 +185,8 @@ public sealed class WindowsInterfaceParityTests
             "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml")));
         var windowsCode = File.ReadAllText(Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
-            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")));
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")))
+            .Replace("\r\n", "\n");
         var macSource = File.ReadAllText(Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
             "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
@@ -214,7 +215,8 @@ public sealed class WindowsInterfaceParityTests
             "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml")));
         var windowsCode = File.ReadAllText(Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
-            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")));
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")))
+            .Replace("\r\n", "\n");
         var macSource = File.ReadAllText(Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory,
             "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
