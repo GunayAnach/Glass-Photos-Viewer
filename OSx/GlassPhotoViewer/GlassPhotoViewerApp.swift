@@ -1367,8 +1367,8 @@ struct CropOverlay: View {
 
             ForEach(Corner.allCases, id: \.self) { corner in
                 Circle()
-                    .fill(Color.white)
-                    .overlay(Circle().stroke(Color.black.opacity(0.55), lineWidth: 1))
+                    .fill(isLightBackground ? Color.black : Color.white)
+                    .overlay(Circle().stroke(isLightBackground ? Color.white.opacity(0.85) : Color.black.opacity(0.65), lineWidth: 1))
                     .frame(width: 16, height: 16)
                     .position(handlePosition(corner, in: selection))
                     .gesture(resizeGesture(corner))

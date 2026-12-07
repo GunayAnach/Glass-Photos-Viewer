@@ -221,6 +221,8 @@ public sealed class WindowsInterfaceParityTests
 
         Assert.Contains("RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;", windowsCode);
         Assert.Contains("var surfaceColor = _isLightBackground", windowsCode);
+        Assert.Contains("var surfaceColor = _isLightBackground\n            ? Colors.White\n            : ColorHelper.FromArgb(255, 11, 18, 32);", windowsCode);
+        Assert.Contains("InfoSidebar.Background = new SolidColorBrush(surfaceColor);", windowsCode);
         Assert.Contains("var headerColor = _isLightBackground", windowsCode);
         Assert.Contains("var borderColor = _isLightBackground", windowsCode);
         Assert.Contains("TextFillColorPrimaryBrush", windowsXaml);
@@ -229,6 +231,7 @@ public sealed class WindowsInterfaceParityTests
         Assert.Contains(".preferredColorScheme(isLightBackground ? .light : .dark)", macSource);
         Assert.Contains("foregroundStyle(.primary)", macSource);
         Assert.Contains("isLightBackground: isLightBackground", macSource);
+        Assert.Contains(".fill(isLightBackground ? Color.black : Color.white)", macSource);
     }
 
     [Fact]
