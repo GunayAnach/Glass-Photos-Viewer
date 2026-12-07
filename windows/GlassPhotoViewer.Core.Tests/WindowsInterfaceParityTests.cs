@@ -190,14 +190,15 @@ public sealed class WindowsInterfaceParityTests
             AppContext.BaseDirectory,
             "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
 
-        Assert.Contains("x:Name=\"RootGrid\"", windowsXaml);
-        Assert.Contains("Background=\"{ThemeResource ViewerCanvasBrush}\"", windowsXaml);
-        Assert.Contains("RequestedTheme=\"Dark\"", windowsXaml);
-        Assert.Contains("HighContrastAdjustment=\"None\"", windowsXaml);
+        Assert.Contains("<Grid x:Name=\"RootGrid\" Background=\"#0B1220\" RequestedTheme=\"Dark\">", windowsXaml);
         Assert.Contains("x:Name=\"ViewerBackgroundButton\"", windowsXaml);
         Assert.Contains("Click=\"ToggleViewerBackground_Click\"", windowsXaml);
         Assert.Contains("private bool _isLightBackground", windowsCode);
-        Assert.DoesNotContain("PhotoViewport.Background =", windowsCode);
+        Assert.Contains("RootGrid.Background =", windowsCode);
+        Assert.Contains("PhotoViewport.Background =", windowsCode);
+        Assert.Contains("InfoSidebar.Background =", windowsCode);
+        Assert.Contains("TopHeader.Background =", windowsCode);
+        Assert.Contains("InfoHeader.Background =", windowsCode);
         Assert.Contains("ViewerBackgroundPalette.dark", macSource);
         Assert.Contains("ViewerBackgroundPalette.light", macSource);
         Assert.Contains("onToggleBackground", macSource);
@@ -219,13 +220,11 @@ public sealed class WindowsInterfaceParityTests
             "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
 
         Assert.Contains("RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;", windowsCode);
-        Assert.Contains("<ResourceDictionary x:Key=\"Light\">", windowsXaml);
-        Assert.Contains("<ResourceDictionary x:Key=\"Dark\">", windowsXaml);
-        Assert.Contains("<ResourceDictionary x:Key=\"HighContrast\">", windowsXaml);
-        Assert.Contains("Background=\"{ThemeResource ViewerCanvasBrush}\"", windowsXaml);
-        Assert.Contains("Background=\"{ThemeResource ViewerHeaderBrush}\"", windowsXaml);
-        Assert.Contains("BorderBrush=\"{ThemeResource ViewerBorderBrush}\"", windowsXaml);
+        Assert.Contains("var surfaceColor = _isLightBackground", windowsCode);
+        Assert.Contains("var headerColor = _isLightBackground", windowsCode);
+        Assert.Contains("var borderColor = _isLightBackground", windowsCode);
         Assert.Contains("TextFillColorPrimaryBrush", windowsXaml);
+        Assert.Contains("TextFillColorSecondaryBrush", windowsXaml);
         Assert.DoesNotContain("Foreground=\"White\"", windowsXaml);
         Assert.Contains(".preferredColorScheme(isLightBackground ? .light : .dark)", macSource);
         Assert.Contains("foregroundStyle(.primary)", macSource);

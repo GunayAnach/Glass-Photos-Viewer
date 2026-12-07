@@ -196,6 +196,24 @@ public sealed partial class MainWindow : Window
     private void ApplyViewerTheme()
     {
         RootGrid.RequestedTheme = _isLightBackground ? ElementTheme.Light : ElementTheme.Dark;
+        var surfaceColor = _isLightBackground
+            ? Colors.White
+            : ColorHelper.FromArgb(255, 11, 18, 32);
+        var headerColor = _isLightBackground
+            ? ColorHelper.FromArgb(255, 250, 250, 252)
+            : ColorHelper.FromArgb(238, 11, 18, 32);
+        var borderColor = _isLightBackground
+            ? ColorHelper.FromArgb(255, 218, 220, 225)
+            : ColorHelper.FromArgb(255, 48, 48, 48);
+
+        RootGrid.Background = new SolidColorBrush(surfaceColor);
+        PhotoViewport.Background = new SolidColorBrush(surfaceColor);
+        InfoSidebar.Background = new SolidColorBrush(surfaceColor);
+        TopHeader.Background = new SolidColorBrush(headerColor);
+        InfoHeader.Background = new SolidColorBrush(headerColor);
+        TopHeader.BorderBrush = new SolidColorBrush(borderColor);
+        InfoHeader.BorderBrush = new SolidColorBrush(borderColor);
+        InfoSidebar.BorderBrush = new SolidColorBrush(borderColor);
     }
 
     private async Task OpenFolderAsync()

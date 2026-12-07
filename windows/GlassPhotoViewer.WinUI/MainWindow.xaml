@@ -7,29 +7,8 @@
     mc:Ignorable="d"
     Title="Glass Photo Viewer">
 
-    <Grid x:Name="RootGrid"
-          Background="{ThemeResource ViewerCanvasBrush}"
-          RequestedTheme="Dark"
-          HighContrastAdjustment="None">
+    <Grid x:Name="RootGrid" Background="#0B1220" RequestedTheme="Dark">
         <Grid.Resources>
-            <ResourceDictionary>
-                <ResourceDictionary.ThemeDictionaries>
-                    <ResourceDictionary x:Key="Light">
-                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="#FFFFFFFF" />
-                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="#FFF9FAFC" />
-                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="#FFDADCE1" />
-                    </ResourceDictionary>
-                    <ResourceDictionary x:Key="Dark">
-                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="#FF0B1220" />
-                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="#EE0B1220" />
-                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="#FF303A4B" />
-                    </ResourceDictionary>
-                    <ResourceDictionary x:Key="HighContrast">
-                        <SolidColorBrush x:Key="ViewerCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                        <SolidColorBrush x:Key="ViewerHeaderBrush" Color="{ThemeResource SystemColorWindowColor}" />
-                        <SolidColorBrush x:Key="ViewerBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-                    </ResourceDictionary>
-                </ResourceDictionary.ThemeDictionaries>
         <Style x:Key="HeaderIconButton" TargetType="Button">
             <Setter Property="Width" Value="38" />
             <Setter Property="Height" Value="38" />
@@ -65,7 +44,6 @@
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-            </ResourceDictionary>
         </Grid.Resources>
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Left" Invoked="Previous_Invoked" />
@@ -99,8 +77,8 @@
             <Border x:Name="TopHeader"
                     Grid.Row="0"
                     Padding="16,12"
-                    Background="{ThemeResource ViewerHeaderBrush}"
-                    BorderBrush="{ThemeResource ViewerBorderBrush}"
+                    Background="#ED0B1220"
+                    BorderBrush="#303030"
                     BorderThickness="0,0,0,1"
                     Visibility="Collapsed">
                 <Grid ColumnSpacing="16">
@@ -209,7 +187,7 @@
                 </Grid>
             </Border>
 
-            <Grid x:Name="PhotoViewport" Grid.Row="1" Background="{ThemeResource ViewerCanvasBrush}" SizeChanged="PhotoViewport_SizeChanged"
+            <Grid x:Name="PhotoViewport" Grid.Row="1" Background="#0B1220" SizeChanged="PhotoViewport_SizeChanged"
                   PointerPressed="PhotoViewport_PointerPressed"
                   PointerMoved="PhotoViewport_PointerMoved"
                   PointerReleased="PhotoViewport_PointerReleased"
@@ -276,8 +254,8 @@
         <Border x:Name="InfoSidebar"
                 Grid.Column="1"
                 Width="300"
-                Background="{ThemeResource ViewerCanvasBrush}"
-                BorderBrush="{ThemeResource ViewerBorderBrush}"
+                Background="#0B1220"
+                BorderBrush="#303030"
                 BorderThickness="1,0,0,0"
                 Visibility="Collapsed">
             <Grid>
@@ -290,8 +268,8 @@
                 <Border x:Name="InfoHeader"
                         Grid.Row="0"
                         Padding="16,12"
-                        Background="{ThemeResource ViewerHeaderBrush}"
-                        BorderBrush="{ThemeResource ViewerBorderBrush}"
+                        Background="#ED0B1220"
+                        BorderBrush="#303030"
                         BorderThickness="0,0,0,1">
                     <Grid>
                         <TextBlock Text="Image Info"
