@@ -138,7 +138,7 @@ final class ViewerModel: ObservableObject {
     
     private var keyMonitor: Any?
     private var isDeleteConfirmationVisible = false
-    private let allowed = Set(["jpg","jpeg","png","webp","heic","heif","tiff","gif","bmp","dng","nef","cr2","arw","raf"])
+    private let allowed = Set(["jpg","jpeg","png","webp","heic","heif","tiff","gif","bmp","dng","nef","cr2","arw","raf","svg"])
     private let imagePipeline = ImagePipeline()
     private var imageRequestGeneration = 0
     
@@ -315,7 +315,8 @@ final class ViewerModel: ObservableObject {
     }
 
     private func persistRotation(_ direction: FileOperations.RotationDirection) {
-        guard !isRotating, let currentURL = files[safe: index] else { return }
+        guard !isRotating, let currentURL = files[safe: index],
+              currentURL.pathExtension.caseInsensitiveCompare("svg") != .orderedSame else { return }
         isRotating = true
         DispatchQueue.global(qos: .userInitiated).async {
             do {
@@ -338,7 +339,9 @@ final class ViewerModel: ObservableObject {
     }
 
     func beginCrop() {
-        guard currentImage != nil, !isSavingCrop else { return }
+        guard currentImage != nil, !isSavingCrop,
+              let currentURL = files[safe: index],
+              currentURL.pathExtension.caseInsensitiveCompare("svg") != .orderedSame else { return }
         cancelRenaming()
         fitToWindow = true
         showInfoSidebar = false
@@ -1443,7 +1446,11 @@ struct TopHeader: View {
     let onInfoToggle: () -> Void
     let onShare: () -> Void
     @FocusState private var renameFieldFocused: Bool
-    
+
+    private var isSVG: Bool {
+        URL(fileURLWithPath: imageName).pathExtension.caseInsensitiveCompare("svg") == .orderedSame
+    }
+
     var body: some View {
         HStack {
             // Image name and counter on the left
@@ -1507,6 +1514,7 @@ struct TopHeader: View {
                 }
                 .buttonStyle(.plain)
                 .help(isCropping ? "Apply Crop (Return)" : "Crop Photo (C)")
+                .disabled(isSVG)
 
                 Button(action: onRotateCounterClockwise) {
                     Image(systemName: "rotate.left")
@@ -1514,7 +1522,7 @@ struct TopHeader: View {
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Counter-Clockwise (↑)")
-                .disabled(isCropping)
+                .disabled(isCropping || isSVG)
 
                 Button(action: onRotateClockwise) {
                     Image(systemName: "rotate.right")
@@ -1522,7 +1530,7 @@ struct TopHeader: View {
                 }
                 .buttonStyle(.plain)
                 .help("Rotate Clockwise (↓)")
-                .disabled(isCropping)
+                .disabled(isCropping || isSVG)
 
                 // Info button
                 Button(action: onInfoToggle) {

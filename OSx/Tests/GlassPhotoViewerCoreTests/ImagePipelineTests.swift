@@ -126,6 +126,35 @@ final class ImagePipelineTests: XCTestCase {
         wait(for: [completed], timeout: 2)
     }
 
+    func testDecodeRendersSVGVectorPathAtDeclaredDimensions() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("fixture.svg")
+        try Data("""
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8">
+          <rect width="12" height="8" fill="#ff0000"/>
+          <path d="M4 2h4v4H4z" fill="#0000ff"/>
+        </svg>
+        """.utf8).write(to: url)
+        let completed = expectation(description: "SVG decode")
+
+        ImagePipeline().request(url) { image in
+            XCTAssertEqual(image?.size.width, 12)
+            XCTAssertEqual(image?.size.height, 8)
+            let cgImage = image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+            let representation = cgImage.map(NSBitmapImageRep.init(cgImage:))
+            let centerColor = representation?.colorAt(
+                x: (cgImage?.width ?? 0) / 2,
+                y: (cgImage?.height ?? 0) / 2
+            )?.usingColorSpace(.deviceRGB)
+            XCTAssertGreaterThan(centerColor?.blueComponent ?? 0, 0.9)
+            completed.fulfill()
+        }
+        wait(for: [completed], timeout: 2)
+    }
+
     private func makeImage() -> NSImage? {
         let image = NSImage(size: NSSize(width: 8, height: 8))
         image.lockFocus()

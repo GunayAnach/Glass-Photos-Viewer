@@ -81,6 +81,7 @@ Root: HKCU; Subkey: "Software\GlassPhotos\Capabilities\FileAssociations"; ValueT
 Root: HKCU; Subkey: "Software\GlassPhotos\Capabilities\FileAssociations"; ValueType: string; ValueName: ".cr2"; ValueData: "GlassPhotos.Image"
 Root: HKCU; Subkey: "Software\GlassPhotos\Capabilities\FileAssociations"; ValueType: string; ValueName: ".arw"; ValueData: "GlassPhotos.Image"
 Root: HKCU; Subkey: "Software\GlassPhotos\Capabilities\FileAssociations"; ValueType: string; ValueName: ".raf"; ValueData: "GlassPhotos.Image"
+Root: HKCU; Subkey: "Software\GlassPhotos\Capabilities\FileAssociations"; ValueType: string; ValueName: ".svg"; ValueData: "GlassPhotos.Image"
 
 ; Add Glass Photo Viewer to each extension's Open with list without overriding Windows UserChoice.
 Root: HKCU; Subkey: "Software\Classes\.jpg\OpenWithProgids"; ValueType: string; ValueName: "GlassPhotos.Image"; ValueData: ""; Flags: uninsdeletevalue
@@ -98,6 +99,7 @@ Root: HKCU; Subkey: "Software\Classes\.nef\OpenWithProgids"; ValueType: string; 
 Root: HKCU; Subkey: "Software\Classes\.cr2\OpenWithProgids"; ValueType: string; ValueName: "GlassPhotos.Image"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.arw\OpenWithProgids"; ValueType: string; ValueName: "GlassPhotos.Image"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Classes\.raf\OpenWithProgids"; ValueType: string; ValueName: "GlassPhotos.Image"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.svg\OpenWithProgids"; ValueType: string; ValueName: "GlassPhotos.Image"; ValueData: ""; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\GlassPhotoViewer.exe"; Description: "Launch Glass Photo Viewer"; Flags: nowait postinstall skipifsilent

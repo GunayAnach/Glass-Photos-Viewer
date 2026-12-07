@@ -1,5 +1,6 @@
 import AppKit
 import ImageIO
+import CoreImage
 
 /// Loads and fully decodes images away from the main thread, coalesces duplicate
 /// requests, and keeps decoded pixels in a memory-bounded cache.
@@ -65,7 +66,14 @@ final class ImagePipeline: @unchecked Sendable {
         }
     }
 
+    static func isSupportedImageExtension(_ ext: String) -> Bool {
+        ["jpg","jpeg","png","webp","heic","heif","tiff","gif","bmp","dng","nef","cr2","arw","raf","svg"].contains(ext.lowercased())
+    }
+
+    static func decodeImageForTesting(at url: URL) -> NSImage? { decodeImage(at: url) }
+
     private static func decodeImage(at url: URL) -> NSImage? {
+        if url.pathExtension.lowercased() == "svg" { return decodeSVG(at: url) }
         let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions) else {
             return nil
@@ -90,8 +98,19 @@ final class ImagePipeline: @unchecked Sendable {
         return NSImage(cgImage: cgImage, size: .zero)
     }
 
+    private static func decodeSVG(at url: URL) -> NSImage? {
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe), data.count <= 1_048_576,
+              let document = String(data: data, encoding: .utf8),
+              let image = SVGStaticRenderer.render(document) else { return nil }
+        return image
+    }
+
     private static func decodedCost(of image: NSImage) -> Int {
-        guard let representation = image.representations.first else { return 0 }
-        return max(representation.pixelsWide, 1) * max(representation.pixelsHigh, 1) * 4
+        guard let representation = image.representations.first else {
+            return max(Int(image.size.width), 1) * max(Int(image.size.height), 1) * 4
+        }
+        let width = representation.pixelsWide > 0 ? representation.pixelsWide : Int(image.size.width)
+        let height = representation.pixelsHigh > 0 ? representation.pixelsHigh : Int(image.size.height)
+        return max(width, 1) * max(height, 1) * 4
     }
 }

@@ -99,6 +99,34 @@ public sealed class PhotoCollectionTests : IDisposable
         Assert.Equal(0, collection.CurrentIndex);
     }
 
+    [Fact]
+    public void OpeningSvgIncludesItInFolderNavigation()
+    {
+        var first = CreateFile("drawing1.svg");
+        var second = CreateFile("drawing2.svg");
+        CreateFile("notes.txt");
+
+        var collection = PhotoCollection.Open(second);
+
+        Assert.Equal(new[] { first, second }, collection.Files);
+        Assert.Equal(second, collection.CurrentPath);
+        Assert.False(collection.MoveNext());
+        Assert.True(collection.MovePrevious());
+        Assert.Equal(first, collection.CurrentPath);
+    }
+
+    [Fact]
+    public void OpeningFolderIncludesSvgFilesInNaturalOrder()
+    {
+        var first = CreateFile("drawing2.svg");
+        CreateFile("drawing10.svg");
+
+        var collection = PhotoCollection.OpenDirectory(_directory);
+
+        Assert.Equal(first, collection.CurrentPath);
+        Assert.Equal(2, collection.Files.Count);
+    }
+
     private string CreateFile(string name)
     {
         var path = Path.Combine(_directory, name);

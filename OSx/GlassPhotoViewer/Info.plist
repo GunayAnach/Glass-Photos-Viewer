@@ -52,6 +52,7 @@
                 <string>cr2</string>
                 <string>arw</string>
                 <string>raf</string>
+                <string>svg</string>
             </array>
             <key>LSHandlerRank</key>
             <string>Owner</string>

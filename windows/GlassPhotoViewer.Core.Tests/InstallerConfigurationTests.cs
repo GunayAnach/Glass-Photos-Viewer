@@ -19,7 +19,7 @@ public sealed class InstallerConfigurationTests
         var extensions = new[]
         {
             ".jpg", ".jpeg", ".png", ".heic", ".heif", ".tif", ".tiff",
-            ".gif", ".bmp", ".webp", ".dng", ".nef", ".cr2", ".arw", ".raf"
+            ".gif", ".bmp", ".webp", ".dng", ".nef", ".cr2", ".arw", ".raf", ".svg"
         };
 
         foreach (var extension in extensions)

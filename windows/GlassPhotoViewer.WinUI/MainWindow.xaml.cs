@@ -35,7 +35,7 @@ public sealed partial class MainWindow : Window
         new(0xa5caee9b, 0x8708, 0x49d1, 0x8d, 0x36, 0x67, 0xd2, 0x5a, 0x8d, 0xa0, 0x0c);
 
     private readonly string? _initialPath;
-    private readonly AsyncLruCache<string, BitmapImage> _imageCache =
+    private readonly AsyncLruCache<string, ImageSource> _imageCache =
         new(capacity: 7, StringComparer.OrdinalIgnoreCase);
     private readonly AppWindow _appWindow;
     private readonly nint _windowHandle;
@@ -221,11 +221,12 @@ public sealed partial class MainWindow : Window
         CancelRename();
         var generation = Interlocked.Increment(ref _loadGeneration);
         var path = _photos.CurrentPath;
-        var bitmap = await _imageCache.GetAsync(path, LoadBitmapAsync);
+        var isSvg = string.Equals(Path.GetExtension(path), ".svg", StringComparison.OrdinalIgnoreCase);
+        var imageSource = await _imageCache.GetAsync(path, LoadImageSourceAsync);
 
         if (generation != _loadGeneration) return;
 
-        PhotoImage.Source = bitmap;
+        PhotoImage.Source = imageSource;
         ResetPhotoZoom();
         WelcomePanel.Visibility = Visibility.Collapsed;
         TopHeader.Visibility = Visibility.Visible;
@@ -234,22 +235,34 @@ public sealed partial class MainWindow : Window
         PositionText.Text = $"({_photos.CurrentIndex + 1}/{_photos.Files.Count})";
         CounterPill.Visibility = _photos.Files.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         RenameButton.IsEnabled = true;
-        CropButton.IsEnabled = true;
-        RotateLeftButton.IsEnabled = true;
-        RotateRightButton.IsEnabled = true;
+        CropButton.IsEnabled = !isSvg;
+        RotateLeftButton.IsEnabled = !isSvg;
+        RotateRightButton.IsEnabled = !isSvg;
         DeleteButton.IsEnabled = true;
         InfoButton.IsEnabled = true;
         ShareButton.IsEnabled = true;
-        PrintButton.IsEnabled = true;
+        PrintButton.IsEnabled = !isSvg;
         FullScreenButton.IsEnabled = true;
         UpdateWindowTitle();
         _ = UpdateImageInfoAsync(path, generation);
         _ = PrefetchNeighboursAsync();
     }
 
-    private static async Task<BitmapImage> LoadBitmapAsync(string path)
+    private static async Task<ImageSource> LoadImageSourceAsync(string path)
     {
         var file = await StorageFile.GetFileFromPathAsync(path);
+        if (string.Equals(Path.GetExtension(path), ".svg", StringComparison.OrdinalIgnoreCase))
+        {
+            var svg = new SvgImageSource();
+            using var svgStream = await file.OpenAsync(FileAccessMode.Read);
+            var status = await svg.SetSourceAsync(svgStream);
+            if (status != SvgImageSourceLoadStatus.Success)
+            {
+                throw new InvalidDataException($"Could not decode SVG image '{Path.GetFileName(path)}'.");
+            }
+            return svg;
+        }
+
         await using var stream = await file.OpenStreamForReadAsync();
         var bitmap = new BitmapImage();
         await bitmap.SetSourceAsync(stream.AsRandomAccessStream());
@@ -267,7 +280,7 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            await Task.WhenAll(paths.Select(path => _imageCache.GetAsync(path, LoadBitmapAsync)));
+            await Task.WhenAll(paths.Select(path => _imageCache.GetAsync(path, LoadImageSourceAsync)));
         }
         catch
         {
@@ -540,7 +553,7 @@ public sealed partial class MainWindow : Window
 
     private void PhotoViewport_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (KeyboardCommandIsBlocked || _photos is null ||
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg() ||
             _zoomScale <= PhotoZoomBehavior.MinimumScale ||
             PhotoImage.Source is not BitmapImage image || image.PixelWidth <= 0 || image.PixelHeight <= 0)
             return;
@@ -571,7 +584,7 @@ public sealed partial class MainWindow : Window
 
     private void PhotoViewport_PointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        if (!_isPhotoPanning || _photoPanPointerId != e.Pointer.PointerId ||
+        if (!_isPhotoPanning || _photoPanPointerId != e.Pointer.PointerId || IsCurrentSvg() ||
             PhotoImage.Source is not BitmapImage image)
             return;
 
@@ -628,7 +641,7 @@ public sealed partial class MainWindow : Window
 
     private void PhotoViewport_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
-        if (KeyboardCommandIsBlocked || _photos is null || PhotoImage.Source is not BitmapImage image ||
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg() || PhotoImage.Source is not BitmapImage image ||
             image.PixelWidth <= 0 || image.PixelHeight <= 0) return;
 
         var pointer = e.GetCurrentPoint(PhotoViewport).Position;
@@ -947,7 +960,7 @@ public sealed partial class MainWindow : Window
 
     private async Task PrintCurrentPhotoAsync()
     {
-        if (KeyboardCommandIsBlocked || _photos is null) return;
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg()) return;
         try
         {
             await new PhotoPrintPipeline(_windowHandle, _photos.CurrentPath).ShowAsync();
@@ -1112,6 +1125,10 @@ public sealed partial class MainWindow : Window
         _photos = null;
     }
 
+    private bool IsCurrentSvg() =>
+        _photos is not null && string.Equals(
+            Path.GetExtension(_photos.CurrentPath), ".svg", StringComparison.OrdinalIgnoreCase);
+
     private bool KeyboardCommandIsBlocked => _isRenaming || _isDeleteConfirmationVisible || _isCropping;
 
     private async void Previous_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -1130,21 +1147,21 @@ public sealed partial class MainWindow : Window
 
     private async void RotateLeft_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (KeyboardCommandIsBlocked || _photos is null) return;
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg()) return;
         args.Handled = true;
         await RotateCurrentAsync(BitmapRotation.Clockwise270Degrees);
     }
 
     private async void RotateRight_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (KeyboardCommandIsBlocked || _photos is null) return;
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg()) return;
         args.Handled = true;
         await RotateCurrentAsync(BitmapRotation.Clockwise90Degrees);
     }
 
     private void ToggleFit_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (KeyboardCommandIsBlocked || _photos is null) return;
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg()) return;
         args.Handled = true;
         _isFitToWindow = !_isFitToWindow;
         PhotoImage.Stretch = _isFitToWindow ? Stretch.Uniform : Stretch.None;
@@ -1179,7 +1196,7 @@ public sealed partial class MainWindow : Window
 
     private void Crop_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (KeyboardCommandIsBlocked || _photos is null) return;
+        if (KeyboardCommandIsBlocked || _photos is null || IsCurrentSvg()) return;
         args.Handled = true;
         BeginCrop();
     }

@@ -7,7 +7,7 @@ public sealed class PhotoCollection
     private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".jpg", ".jpeg", ".png", ".heic", ".heif", ".tif", ".tiff",
-        ".gif", ".bmp", ".webp", ".dng", ".nef", ".cr2", ".arw", ".raf"
+        ".gif", ".bmp", ".webp", ".dng", ".nef", ".cr2", ".arw", ".raf", ".svg"
     };
 
     private PhotoCollection(IEnumerable<string> files, int currentIndex)
