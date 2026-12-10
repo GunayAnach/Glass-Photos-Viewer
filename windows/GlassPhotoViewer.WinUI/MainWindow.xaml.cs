@@ -205,6 +205,15 @@ public sealed partial class MainWindow : Window
         var borderColor = _isLightBackground
             ? ColorHelper.FromArgb(255, 215, 212, 204)
             : ColorHelper.FromArgb(255, 48, 48, 48);
+        var controlFillColor = _isLightBackground
+            ? ColorHelper.FromArgb(255, 248, 247, 243)
+            : ColorHelper.FromArgb(255, 31, 41, 55);
+        var controlBorderColor = _isLightBackground
+            ? ColorHelper.FromArgb(255, 119, 115, 106)
+            : ColorHelper.FromArgb(255, 119, 130, 154);
+        var controlTextColor = _isLightBackground
+            ? Colors.Black
+            : Colors.White;
 
         RootGrid.Background = new SolidColorBrush(surfaceColor);
         PhotoViewport.Background = new SolidColorBrush(surfaceColor);
@@ -214,6 +223,30 @@ public sealed partial class MainWindow : Window
         TopHeader.BorderBrush = new SolidColorBrush(borderColor);
         InfoHeader.BorderBrush = new SolidColorBrush(borderColor);
         InfoSidebar.BorderBrush = new SolidColorBrush(borderColor);
+
+        var themedButtons = new Button[]
+        {
+            OpenFolderButton,
+            RenameButton,
+            ViewerBackgroundButton,
+            CropButton,
+            RotateLeftButton,
+            RotateRightButton,
+            InfoButton,
+            ShareButton,
+            DeleteButton,
+            FullScreenButton,
+            CloseInfoButton,
+            PrintButton
+        };
+        foreach (var button in themedButtons)
+        {
+            button.Background = new SolidColorBrush(controlFillColor);
+            button.BorderBrush = new SolidColorBrush(controlBorderColor);
+            button.BorderThickness = new Thickness(1);
+            button.Foreground = new SolidColorBrush(controlTextColor);
+        }
+
         DeleteIconText.Foreground = new SolidColorBrush(_isLightBackground
             ? ColorHelper.FromArgb(255, 180, 35, 24)
             : ColorHelper.FromArgb(255, 255, 69, 58));

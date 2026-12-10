@@ -16,7 +16,8 @@
             <Setter Property="Margin" Value="0" />
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -27,8 +28,9 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="0" />
             <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -127,6 +129,10 @@
                                 MinWidth="68"
                                 Height="32"
                                 CornerRadius="6"
+                                Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                 ToolTipService.ToolTip="Rename (Enter / F2)"
                                 Click="Rename_Click" />
                         <Button x:Name="ViewerBackgroundButton"
@@ -242,9 +248,14 @@
                                FontWeight="Light"
                                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                HorizontalAlignment="Center" />
-                    <Button Content="Open Folder…"
+                    <Button x:Name="OpenFolderButton"
+                            Content="Open Folder…"
                             FontSize="15"
                             Padding="14,8"
+                            Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                             HorizontalAlignment="Center"
                             Click="OpenFolder_Click" />
                 </StackPanel>
@@ -277,7 +288,8 @@
                                    FontWeight="SemiBold"
                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                                    VerticalAlignment="Center" />
-                        <Button HorizontalAlignment="Right"
+                        <Button x:Name="CloseInfoButton"
+                                HorizontalAlignment="Right"
                                 Style="{StaticResource HeaderIconButton}"
                                 Click="CloseInfo_Click"
                                 ToolTipService.ToolTip="Close Image Info">
@@ -290,6 +302,10 @@
                         Grid.Row="1"
                         Margin="16,12,16,0"
                         Padding="12,8"
+                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                         HorizontalAlignment="Stretch"
                         Click="PrintPhoto_Click"
                         ToolTipService.ToolTip="Print Photo (Ctrl+P)">

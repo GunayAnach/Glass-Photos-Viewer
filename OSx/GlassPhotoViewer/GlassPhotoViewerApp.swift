@@ -802,6 +802,37 @@ private enum ViewerForegroundPalette {
     }
 }
 
+private enum ViewerControlPalette {
+    static let lightFill = Color(red: 248.0 / 255.0, green: 247.0 / 255.0, blue: 243.0 / 255.0)
+    static let lightOutline = Color(red: 119.0 / 255.0, green: 115.0 / 255.0, blue: 106.0 / 255.0)
+    static let darkFill = Color(red: 31.0 / 255.0, green: 41.0 / 255.0, blue: 55.0 / 255.0)
+    static let darkOutline = Color(red: 119.0 / 255.0, green: 130.0 / 255.0, blue: 154.0 / 255.0)
+}
+
+private struct ViewerControlButtonStyle: ButtonStyle {
+    let isLightBackground: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return configuration.label
+            .opacity(isEnabled ? 1 : 0.85)
+            .background {
+                shape.fill(isLightBackground ? ViewerControlPalette.lightFill : ViewerControlPalette.darkFill)
+            }
+            .overlay {
+                shape.stroke(
+                    isLightBackground ? ViewerControlPalette.lightOutline : ViewerControlPalette.darkOutline,
+                    lineWidth: 1
+                )
+            }
+            .overlay {
+                shape.fill(isLightBackground ? Color.black.opacity(0.06) : Color.white.opacity(0.08))
+                    .opacity(configuration.isPressed ? 1 : 0)
+            }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject var vm: ViewerModel
     @State private var isLightBackground = false
@@ -1540,10 +1571,16 @@ struct TopHeader: View {
             
             // Action buttons on the right
             HStack(spacing: 8) {
-                Button(isRenaming ? "Done" : "Rename") {
+                Button {
                     isRenaming ? onRenameCommit() : onRenameStart()
+                } label: {
+                    Text(isRenaming ? "Done" : "Rename")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
+                        .padding(.horizontal, 12)
+                        .frame(height: 40)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help(isRenaming ? "Finish Rename (Enter)" : "Rename (Enter / F2)")
                 .disabled(isCropping)
 
@@ -1551,11 +1588,9 @@ struct TopHeader: View {
                     Image(systemName: isLightBackground ? "moon.fill" : "sun.max.fill")
                         .font(.title3)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
-                        .frame(width: 36, height: 36)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help(isLightBackground ? "Use dark interface theme" : "Use light interface theme")
                 .accessibilityLabel(isLightBackground ? "Use dark interface theme" : "Use light interface theme")
                 .disabled(isCropping)
@@ -1566,11 +1601,9 @@ struct TopHeader: View {
                         .foregroundStyle(isCropping
                             ? ViewerForegroundPalette.success(isLightBackground)
                             : ViewerForegroundPalette.primary(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help(isCropping ? "Apply Crop (Return)" : "Crop Photo (C)")
                 .disabled(isSVG)
 
@@ -1579,7 +1612,7 @@ struct TopHeader: View {
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Rotate Counter-Clockwise (↑)")
                 .disabled(isCropping || isSVG)
 
@@ -1588,7 +1621,7 @@ struct TopHeader: View {
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Rotate Clockwise (↓)")
                 .disabled(isCropping || isSVG)
 
@@ -1597,11 +1630,9 @@ struct TopHeader: View {
                     Image(systemName: "info.circle")
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Info (I)")
                 .disabled(isCropping)
                 
@@ -1610,11 +1641,9 @@ struct TopHeader: View {
                     Image(systemName: "square.and.arrow.up")
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Share Image")
                 .disabled(isCropping)
                 
@@ -1622,11 +1651,9 @@ struct TopHeader: View {
                     Image(systemName: "trash")
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.destructive(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Delete Photo (Del)")
                 .disabled(isCropping)
 
@@ -1635,11 +1662,9 @@ struct TopHeader: View {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
                         .font(.title2)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
                 .help("Full Screen (F / F11)")
                 .disabled(isCropping)
             }
@@ -1793,11 +1818,9 @@ struct InfoSidebar: View {
                     Image(systemName: "xmark")
                         .font(.title3)
                         .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
-                        .padding(8)
-                        .background(.ultraThinMaterial)
-                        .cornerRadius(8)
+                        .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -1811,9 +1834,10 @@ struct InfoSidebar: View {
 
             Button(action: onPrint) {
                 Label("Print", systemImage: "printer")
-                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(ViewerForegroundPalette.primary(isLightBackground))
+                    .frame(maxWidth: .infinity, minHeight: 40)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))
             .padding(.horizontal, 16)
             .padding(.top, 12)
             .help("Print Photo (⌘P)")

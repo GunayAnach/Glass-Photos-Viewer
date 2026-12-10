@@ -271,6 +271,68 @@ public sealed class WindowsInterfaceParityTests
     }
 
     [Fact]
+    public void LightModeButtonsUseExplicitFillsAndVisibleOutlines()
+    {
+        var windowsXaml = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml")));
+        var windowsCode = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../GlassPhotoViewer.WinUI/MainWindow.xaml.cs")))
+            .Replace("\r\n", "\n");
+        var macSource = File.ReadAllText(Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory,
+            "../../../../../OSx/GlassPhotoViewer/GlassPhotoViewerApp.swift")));
+
+        Assert.Contains("private struct ViewerControlButtonStyle: ButtonStyle", macSource);
+        Assert.Contains("static let lightFill = Color(red: 248.0 / 255.0, green: 247.0 / 255.0, blue: 243.0 / 255.0)", macSource);
+        Assert.Contains("static let lightOutline = Color(red: 119.0 / 255.0, green: 115.0 / 255.0, blue: 106.0 / 255.0)", macSource);
+        Assert.Contains("static let darkFill = Color(red: 31.0 / 255.0, green: 41.0 / 255.0, blue: 55.0 / 255.0)", macSource);
+        Assert.Contains("static let darkOutline = Color(red: 119.0 / 255.0, green: 130.0 / 255.0, blue: 154.0 / 255.0)", macSource);
+        Assert.Contains("isLightBackground ? ViewerControlPalette.lightOutline : ViewerControlPalette.darkOutline", macSource);
+        Assert.Contains("lineWidth: 1", macSource);
+        Assert.Contains(".buttonStyle(ViewerControlButtonStyle(isLightBackground: isLightBackground))", macSource);
+        Assert.DoesNotContain(".buttonStyle(.plain)", macSource);
+        Assert.DoesNotContain(".buttonStyle(.bordered)", macSource);
+        Assert.Contains("<Setter Property=\"BorderThickness\" Value=\"1\" />", windowsXaml);
+        Assert.Contains("<Setter Property=\"BorderBrush\" Value=\"{ThemeResource ControlStrokeColorDefaultBrush}\" />", windowsXaml);
+        Assert.Contains("var controlFillColor = _isLightBackground", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 248, 247, 243)", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 31, 41, 55)", windowsCode);
+        Assert.Contains("button.Background = new SolidColorBrush(controlFillColor);", windowsCode);
+        Assert.Contains("var controlBorderColor = _isLightBackground", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 119, 115, 106)", windowsCode);
+        Assert.Contains("ColorHelper.FromArgb(255, 119, 130, 154)", windowsCode);
+        Assert.Contains("button.BorderBrush = new SolidColorBrush(controlBorderColor);", windowsCode);
+        Assert.Contains("button.BorderThickness = new Thickness(1);", windowsCode);
+        Assert.Contains("var controlTextColor = _isLightBackground", windowsCode);
+        Assert.Contains("? Colors.Black", windowsCode);
+        Assert.Contains(": Colors.White", windowsCode);
+        Assert.Contains("button.Foreground = new SolidColorBrush(controlTextColor);", windowsCode);
+        Assert.Contains(".opacity(isEnabled ? 1 : 0.85)", macSource);
+    }
+
+    [Fact]
+    public void ButtonLabelsAndOutlinesMeetContrastTargetsAcrossThemes()
+    {
+        var lightSurface = (Red: 238, Green: 236, Blue: 230);
+        var lightButtonFill = (Red: 248, Green: 247, Blue: 243);
+        var lightButtonOutline = (Red: 119, Green: 115, Blue: 106);
+        var darkSurface = (Red: 11, Green: 18, Blue: 32);
+        var darkButtonFill = (Red: 31, Green: 41, Blue: 55);
+        var darkButtonOutline = (Red: 119, Green: 130, Blue: 154);
+
+        Assert.True(ContrastRatio((0, 0, 0), lightButtonFill) >= 4.5, "Light-mode button labels must meet WCAG AA normal-text contrast.");
+        var disabledButtonLabel = CompositeOver((0, 0, 0), lightButtonFill, alpha: 217);
+        Assert.True(ContrastRatio(disabledButtonLabel, lightButtonFill) >= 4.5, "Dimmed disabled labels must remain readable.");
+        Assert.True(ContrastRatio(lightButtonOutline, lightSurface) >= 3.0, "Light-mode outlines must contrast with the surface.");
+        Assert.True(ContrastRatio(lightButtonOutline, lightButtonFill) >= 3.0, "Light-mode outlines must contrast with button fills.");
+        Assert.True(ContrastRatio((255, 255, 255), darkButtonFill) >= 4.5, "Dark-mode button labels must meet WCAG AA normal-text contrast.");
+        Assert.True(ContrastRatio(darkButtonOutline, darkSurface) >= 3.0, "Dark-mode outlines must contrast with the surface.");
+        Assert.True(ContrastRatio(darkButtonOutline, darkButtonFill) >= 3.0, "Dark-mode outlines must contrast with button fills.");
+    }
+
+    [Fact]
     public void ToolbarPlacesFullscreenAtTheRightEdgeOnBothPlatforms()
     {
         var windowsXaml = File.ReadAllText(Path.GetFullPath(Path.Combine(
